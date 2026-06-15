@@ -1,730 +1,1051 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TGAT 2 Spatial Reasoning - Advanced 3D Box Simulator</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css"
+    />
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TGAT 2 Spatial Reasoning - 3D Box Simulator</title>
-    <!-- โหลด Fonts และ Icons -->
-    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        :root {
-            --bg-dark: #0f172a;
-            --panel-bg: #1e293b;
-            --primary: #3b82f6;
-            --primary-hover: #2563eb;
-            --success: #10b981;
-            --danger: #ef4444;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-        }
+      :root {
+        --bg-dark: #0f172a;
+        --panel-bg: #1e293b;
+        --primary: #3b82f6;
+        --primary-hover: #2563eb;
+        --success: #10b981;
+        --danger: #ef4444;
+        --text-main: #f8fafc;
+        --text-muted: #94a3b8;
+        --accent: #a855f7;
+      }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Prompt', sans-serif;
-        }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Prompt", sans-serif;
+      }
+      body {
+        background-color: var(--bg-dark);
+        color: var(--text-main);
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
 
-        body {
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
+      /* Header */
+      header {
+        background: #0b1120;
+        padding: 15px 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #334155;
+      }
+      header h1 {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
 
-        /* Header */
-        header {
-            background: #0b1120;
-            padding: 15px 30px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid #334155;
-        }
+      .mode-tabs {
+        display: flex;
+        gap: 10px;
+      }
+      .tab-btn {
+        background: transparent;
+        border: 1px solid #334155;
+        color: var(--text-muted);
+        padding: 8px 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s;
+      }
+      .tab-btn.active {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+      }
 
-        header h1 {
-            font-size: 20px;
-            font-weight: 700;
-            color: var(--primary);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
+      /* Main Container */
+      .container {
+        display: flex;
+        flex: 1;
+        overflow: hidden;
+      }
+      .sidebar {
+        width: 400px;
+        background: var(--panel-bg);
+        padding: 25px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        overflow-y: auto;
+        border-right: 1px solid #334155;
+      }
+      .card {
+        background: #0f172a;
+        padding: 20px;
+        border-radius: 12px;
+        border: 1px solid #334155;
+      }
+      .card h3 {
+        font-size: 16px;
+        margin-bottom: 15px;
+        color: #cbd5e1;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
 
-        .mode-tabs {
-            display: flex;
-            gap: 10px;
-        }
+      select,
+      input[type="range"] {
+        width: 100%;
+        padding: 10px;
+        border-radius: 8px;
+        background: #1e293b;
+        border: 1px solid #475569;
+        color: white;
+        outline: none;
+        margin-bottom: 10px;
+      }
 
-        .tab-btn {
-            background: transparent;
-            border: 1px solid #334155;
-            color: var(--text-muted);
-            padding: 8px 16px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 600;
-            transition: all 0.3s;
-        }
+      .canvas-wrapper {
+        display: flex;
+        justify-content: center;
+        background: #fff;
+        border-radius: 8px;
+        overflow: hidden;
+        margin-bottom: 10px;
+        border: 2px dashed #475569;
+      }
+      canvas {
+        cursor: crosshair;
+      }
 
-        .tab-btn.active {
-            background: var(--primary);
-            color: white;
-            border-color: var(--primary);
-        }
+      /* Buttons */
+      .btn {
+        width: 100%;
+        padding: 12px;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 14px;
+        transition: all 0.2s;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .btn-primary {
+        background: var(--primary);
+        color: white;
+      }
+      .btn-primary:hover {
+        background: var(--primary-hover);
+      }
+      .btn-accent {
+        background: var(--accent);
+        color: white;
+      }
+      .btn-accent:hover {
+        background: #9333ea;
+      }
+      .btn-outline {
+        background: transparent;
+        border: 1px solid #475569;
+        color: white;
+      }
+      .btn-outline:hover {
+        background: #334155;
+      }
+      .btn-danger {
+        background: rgba(239, 68, 68, 0.2);
+        color: #fca5a5;
+        border: 1px solid var(--danger);
+      }
+      .btn-danger:hover {
+        background: var(--danger);
+        color: white;
+      }
 
-        /* Main Container */
-        .container {
-            display: flex;
-            flex: 1;
-            overflow: hidden;
-        }
+      /* Quiz UI */
+      .quiz-question {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 15px;
+        text-align: center;
+        color: #fbbf24;
+      }
+      .choices-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .choice-btn {
+        background: #1e293b;
+        border: 2px solid #334155;
+        padding: 15px;
+        border-radius: 8px;
+        color: white;
+        font-size: 16px;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+      .choice-btn:hover {
+        border-color: var(--primary);
+        background: rgba(59, 130, 246, 0.1);
+      }
+      .choice-btn.correct {
+        border-color: var(--success);
+        background: rgba(16, 185, 129, 0.2);
+      }
+      .choice-btn.wrong {
+        border-color: var(--danger);
+        background: rgba(239, 68, 68, 0.2);
+      }
+      #quiz-feedback {
+        text-align: center;
+        font-weight: bold;
+        margin-top: 15px;
+        display: none;
+        padding: 10px;
+        border-radius: 8px;
+      }
 
-        /* Sidebar Panel */
-        .sidebar {
-            width: 400px;
-            background: var(--panel-bg);
-            padding: 25px;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            overflow-y: auto;
-            border-right: 1px solid #334155;
-        }
+      /* 3D View */
+      #view3d {
+        flex: 1;
+        position: relative;
+        background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+      }
+      .view-hint {
+        position: absolute;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(0, 0, 0, 0.6);
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 12px;
+        pointer-events: none;
+      }
 
-        .card {
-            background: #0f172a;
-            padding: 20px;
-            border-radius: 12px;
-            border: 1px solid #334155;
-        }
-
-        .card h3 {
-            font-size: 16px;
-            margin-bottom: 15px;
-            color: #cbd5e1;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        select,
-        input[type="range"] {
-            width: 100%;
-            padding: 10px;
-            border-radius: 8px;
-            background: #1e293b;
-            border: 1px solid #475569;
-            color: white;
-            outline: none;
-            margin-bottom: 10px;
-        }
-
-        /* Canvas Area */
-        .canvas-wrapper {
-            display: flex;
-            justify-content: center;
-            background: #fff;
-            border-radius: 8px;
-            overflow: hidden;
-            margin-bottom: 10px;
-            border: 2px dashed #475569;
-        }
-
-        canvas {
-            cursor: crosshair;
-        }
-
-        /* Buttons */
-        .btn {
-            width: 100%;
-            padding: 12px;
-            border-radius: 8px;
-            border: none;
-            cursor: pointer;
-            font-weight: 600;
-            font-size: 14px;
-            transition: all 0.2s;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 8px;
-        }
-
-        .btn-primary {
-            background: var(--primary);
-            color: white;
-        }
-
-        .btn-primary:hover {
-            background: var(--primary-hover);
-        }
-
-        .btn-outline {
-            background: transparent;
-            border: 1px solid #475569;
-            color: white;
-        }
-
-        .btn-outline:hover {
-            background: #334155;
-        }
-
-        .btn-danger {
-            background: rgba(239, 68, 68, 0.2);
-            color: #fca5a5;
-            border: 1px solid var(--danger);
-        }
-
-        .btn-danger:hover {
-            background: var(--danger);
-            color: white;
-        }
-
-        /* Quiz UI */
-        .quiz-question {
-            font-size: 18px;
-            font-weight: 600;
-            margin-bottom: 15px;
-            text-align: center;
-            color: #fbbf24;
-        }
-
-        .choices-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-        }
-
-        .choice-btn {
-            background: #1e293b;
-            border: 2px solid #334155;
-            padding: 15px;
-            border-radius: 8px;
-            color: white;
-            font-size: 16px;
-            cursor: pointer;
-            transition: all 0.2s;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .choice-btn:hover {
-            border-color: var(--primary);
-            background: rgba(59, 130, 246, 0.1);
-        }
-
-        .choice-btn.correct {
-            border-color: var(--success);
-            background: rgba(16, 185, 129, 0.2);
-        }
-
-        .choice-btn.wrong {
-            border-color: var(--danger);
-            background: rgba(239, 68, 68, 0.2);
-        }
-
-        #quiz-feedback {
-            text-align: center;
-            font-weight: bold;
-            margin-top: 15px;
-            display: none;
-            padding: 10px;
-            border-radius: 8px;
-        }
-
-        /* 3D View */
-        #view3d {
-            flex: 1;
-            position: relative;
-            background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
-        }
-
-        .view-hint {
-            position: absolute;
-            bottom: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(0, 0, 0, 0.6);
-            padding: 8px 16px;
-            border-radius: 20px;
-            font-size: 12px;
-            pointer-events: none;
-        }
+      /* Cropper Modal (หน้าต่างเลือกกรอบภาพ) */
+      #cropperModal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(15, 23, 42, 0.9);
+        z-index: 9999;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        padding: 20px;
+      }
+      .cropper-container-box {
+        max-width: 500px;
+        max-height: 70vh;
+        background: #1e293b;
+        padding: 20px;
+        border-radius: 16px;
+        border: 1px solid #334155;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      }
+      .cropper-area {
+        max-height: 50vh;
+        overflow: hidden;
+        display: flex;
+        justify-content: center;
+        margin-bottom: 20px;
+        background: #000;
+        border-radius: 8px;
+      }
+      .cropper-area img {
+        max-width: 100%;
+        display: block;
+      }
     </style>
 
-    <!-- Three.js Library -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-</head>
-
-<body>
-
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+  </head>
+  <body>
     <header>
-        <h1><i class="fa-solid fa-cube"></i> TGAT 2 มิติสัมพันธ์ : การพับกล่อง</h1>
-        <div class="mode-tabs">
-            <button class="tab-btn active" onclick="switchMode('sandbox')"><i class="fa-solid fa-pen-ruler"></i>
-                โหมดวาด/ฝึกซ้อม</button>
-            <button class="tab-btn" onclick="switchMode('quiz')"><i class="fa-solid fa-gamepad"></i>
-                โหมดตะลุยโจทย์</button>
-        </div>
+      <h1>
+        <i class="fa-solid fa-cube"></i> TGAT 2 มิติสัมพันธ์ : การพับกล่อง
+      </h1>
+      <div class="mode-tabs">
+        <button class="tab-btn active" onclick="switchMode('sandbox')">
+          <i class="fa-solid fa-pen-ruler"></i> โหมดวาด/ฝึกซ้อม
+        </button>
+        <button class="tab-btn" onclick="switchMode('quiz')">
+          <i class="fa-solid fa-gamepad"></i> โหมดตะลุยโจทย์
+        </button>
+      </div>
     </header>
 
     <div class="container">
-        <!-- Panel เครื่องมือ -->
-        <div class="sidebar">
-
-            <!-- รูปแบบหน้าตัดกล่อง -->
-            <div class="card">
-                <h3><i class="fa-solid fa-border-all"></i> 1. เลือกรูปแบบแพทเทิร์น (Net)</h3>
-                <select id="netSelector" onchange="changeNetType()">
-                    <option value="cross">แบบที่ 1: ไม้กางเขน (Cross)</option>
-                    <option value="tshape">แบบที่ 2: แถวยาว (T-Shape)</option>
-                </select>
-            </div>
-
-            <!-- โหมดฝึกซ้อม (วาด/อัปโหลด) -->
-            <div id="sandbox-ui" class="card">
-                <h3><i class="fa-solid fa-palette"></i> 2. สร้างลวดลายกล่อง</h3>
-                <div class="canvas-wrapper">
-                    <canvas id="textureCanvas" width="300" height="400"></canvas>
-                </div>
-                <button class="btn btn-primary" onclick="updateTextures()"><i class="fa-solid fa-rotate"></i>
-                    อัปเดตลวดลายลง 3D</button>
-                <div style="display: flex; gap: 10px;">
-                    <button class="btn btn-outline" onclick="document.getElementById('imgUpload').click()"><i
-                            class="fa-solid fa-image"></i> อัปโหลดรูป</button>
-                    <input type="file" id="imgUpload" accept="image/*" style="display: none;"
-                        onchange="handleImageUpload(event)">
-                    <button class="btn btn-danger" onclick="clearCanvas()"><i class="fa-solid fa-trash"></i>
-                        ล้าง</button>
-                </div>
-            </div>
-
-            <!-- โหมดโจทย์ปัญหา -->
-            <div id="quiz-ui" class="card" style="display: none; border-color: var(--primary);">
-                <h3><i class="fa-solid fa-circle-question"></i> โจทย์ปัญหา</h3>
-                <p class="quiz-question" id="q-text">ข้อใดอยู่ตรงข้ามกับ <span id="q-symbol"
-                        style="color:white;">?</span></p>
-                <div class="canvas-wrapper">
-                    <canvas id="quizCanvas" width="300" height="400"></canvas>
-                </div>
-                <div class="choices-grid" id="choices-container">
-                    <!-- ปุ่มตัวเลือกจะถูกสร้างด้วย JS -->
-                </div>
-                <div id="quiz-feedback"></div>
-                <button class="btn btn-primary" id="next-q-btn" style="margin-top: 15px; display: none;"
-                    onclick="generateQuiz()"><i class="fa-solid fa-forward"></i> ข้อต่อไป</button>
-            </div>
-
-            <!-- ส่วนควบคุมการพับ 3D -->
-            <div class="card">
-                <h3><i class="fa-solid fa-hand"></i> 3. ควบคุมการพับ (Manual)</h3>
-                <input type="range" id="foldSlider" min="0" max="90" value="0">
-                <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted);">
-                    <span>กางออกแบนราบ</span>
-                    <span>พับเป็นกล่อง</span>
-                </div>
-            </div>
+      <div class="sidebar">
+        <div class="card">
+          <h3>
+            <i class="fa-solid fa-border-all"></i> 1. เลือกรูปแบบแพทเทิร์น (Net)
+          </h3>
+          <select id="netSelector" onchange="changeNetType()">
+            <option value="cross">แบบที่ 1: ไม้กางเขน (Cross)</option>
+            <option value="tshape">แบบที่ 2: แถวยาว (T-Shape)</option>
+          </select>
         </div>
 
-        <!-- หน้าจอ 3D -->
-        <div id="view3d">
-            <div class="view-hint"><i class="fa-solid fa-computer-mouse"></i> คลิกซ้ายเพื่อหมุน / สกอร์ลเมาส์เพื่อซูม
-            </div>
+        <div id="sandbox-ui" class="card">
+          <h3><i class="fa-solid fa-palette"></i> 2. สร้างลวดลายกล่อง</h3>
+          <div class="canvas-wrapper">
+            <canvas id="textureCanvas" width="300" height="400"></canvas>
+          </div>
+          <button class="btn btn-primary" onclick="updateTextures()">
+            <i class="fa-solid fa-rotate"></i> อัปเดตลวดลายลง 3D
+          </button>
+          <div style="display: flex; gap: 10px">
+            <button
+              class="btn btn-outline"
+              onclick="document.getElementById('imgUpload').click()"
+            >
+              <i class="fa-solid fa-camera"></i> ถ่ายรูป/อัปโหลด
+            </button>
+            <input
+              type="file"
+              id="imgUpload"
+              accept="image/*"
+              style="display: none"
+              onchange="openCropper(event)"
+            />
+            <button class="btn btn-danger" onclick="clearCanvas()">
+              <i class="fa-solid fa-trash"></i> ล้าง
+            </button>
+          </div>
         </div>
+
+        <div
+          id="quiz-ui"
+          class="card"
+          style="display: none; border-color: var(--primary)"
+        >
+          <h3><i class="fa-solid fa-circle-question"></i> โจทย์ปัญหา</h3>
+          <p class="quiz-question" id="q-text">
+            ข้อใดอยู่ตรงข้ามกับ
+            <span id="q-symbol" style="color: white">?</span>
+          </p>
+          <div class="canvas-wrapper">
+            <canvas id="quizCanvas" width="300" height="400"></canvas>
+          </div>
+          <div class="choices-grid" id="choices-container"></div>
+          <div id="quiz-feedback"></div>
+          <button
+            class="btn btn-primary"
+            id="next-q-btn"
+            style="margin-top: 15px; display: none"
+            onclick="generateQuiz()"
+          >
+            <i class="fa-solid fa-forward"></i> ข้อต่อไป
+          </button>
+        </div>
+
+        <div class="card">
+          <h3><i class="fa-solid fa-hand"></i> 3. การควบคุมการพับ</h3>
+          <button
+            class="btn btn-accent"
+            id="autoFoldBtn"
+            onclick="toggleAutoFold()"
+          >
+            <i class="fa-solid fa-play"></i> เล่นอนิเมชันพับกล่อง 🎬
+          </button>
+
+          <input
+            type="range"
+            id="foldSlider"
+            min="0"
+            max="90"
+            value="0"
+            style="margin-top: 10px"
+          />
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              font-size: 12px;
+              color: var(--text-muted);
+            "
+          >
+            <span>กางออกราบ</span>
+            <span>พับเป็นกล่อง (90°)</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="view3d">
+        <div class="view-hint">
+          <i class="fa-solid fa-computer-mouse"></i> คลิกซ้ายเพื่อหมุน /
+          สกอร์ลเมาส์เพื่อซูม
+        </div>
+      </div>
+    </div>
+
+    <div id="cropperModal">
+      <div class="cropper-container-box">
+        <h3 style="margin-bottom: 10px">
+          <i class="fa-solid fa-crop-simple"></i>
+          ลากกรอบให้ตรงกับแผ่นพับกล่องของคุณ
+        </h3>
+        <div class="cropper-area">
+          <img id="imageToCrop" src="" alt="Upload Source" />
+        </div>
+        <div style="display: flex; gap: 10px">
+          <button class="btn btn-primary" onclick="saveCroppedImage()">
+            <i class="fa-solid fa-check"></i> ตกลง (ใช้กรอบนี้)
+          </button>
+          <button class="btn btn-danger" onclick="closeCropper()">
+            <i class="fa-solid fa-xmark"></i> ยกเลิก
+          </button>
+        </div>
+      </div>
     </div>
 
     <script>
-        // ==========================================
-        // ตั้งค่าตัวแปรหลักและ Canvas
-        // ==========================================
-        const canvas = document.getElementById('textureCanvas');
-        const quizCanvas = document.getElementById('quizCanvas');
-        const ctx = canvas.getContext('2d');
-        const qCtx = quizCanvas.getContext('2d');
-        const faceSize = 100;
-        let currentMode = 'sandbox';
+      // ==========================================
+      // ตั้งค่าตัวแปรหลักและ Canvas
+      // ==========================================
+      const canvas = document.getElementById("textureCanvas");
+      const quizCanvas = document.getElementById("quizCanvas");
+      const ctx = canvas.getContext("2d");
+      const qCtx = quizCanvas.getContext("2d");
+      const faceSize = 100;
+      let currentMode = "sandbox";
+      let cropperInstance = null;
+      let isAnimating = false; // สำหรับป้องกันการกดซ้ำระหว่างเล่นอนิเมชัน
 
-        // รูปแบบ Net (พิกัดใน grid 4x4)
-        const netConfigs = {
-            cross: {
-                faces: [
-                    { id: 0, x: 1, y: 1, name: 'Front (ฐาน)' },
-                    { id: 1, x: 2, y: 1, name: 'Right' },
-                    { id: 2, x: 0, y: 1, name: 'Left' },
-                    { id: 3, x: 1, y: 0, name: 'Top' },
-                    { id: 4, x: 1, y: 2, name: 'Bottom' },
-                    { id: 5, x: 1, y: 3, name: 'Back' }
-                ],
-                oppositePairs: [[0, 5], [1, 2], [3, 4]] // Front-Back, Right-Left, Top-Bottom
-            },
-            tshape: {
-                faces: [
-                    { id: 0, x: 1, y: 1, name: 'Front (ฐาน)' },
-                    { id: 1, x: 2, y: 1, name: 'Right' },
-                    { id: 2, x: 0, y: 1, name: 'Left' },
-                    { id: 3, x: 3, y: 1, name: 'Back' }, // ต่อจาก Right
-                    { id: 4, x: 1, y: 0, name: 'Top' },
-                    { id: 5, x: 1, y: 2, name: 'Bottom' }
-                ],
-                oppositePairs: [[0, 3], [1, 2], [4, 5]]
+      const netConfigs = {
+        cross: {
+          faces: [
+            { id: 0, x: 1, y: 1, name: "Front (ฐาน)" },
+            { id: 1, x: 2, y: 1, name: "Right" },
+            { id: 2, x: 0, y: 1, name: "Left" },
+            { id: 3, x: 1, y: 0, name: "Top" },
+            { id: 4, x: 1, y: 2, name: "Bottom" },
+            { id: 5, x: 1, y: 3, name: "Back" },
+          ],
+          oppositePairs: [
+            [0, 5],
+            [1, 2],
+            [3, 4],
+          ],
+        },
+        tshape: {
+          faces: [
+            { id: 0, x: 1, y: 1, name: "Front (ฐาน)" },
+            { id: 1, x: 2, y: 1, name: "Right" },
+            { id: 2, x: 0, y: 1, name: "Left" },
+            { id: 3, x: 3, y: 1, name: "Back" },
+            { id: 4, x: 1, y: 0, name: "Top" },
+            { id: 5, x: 1, y: 2, name: "Bottom" },
+          ],
+          oppositePairs: [
+            [0, 3],
+            [1, 2],
+            [4, 5],
+          ],
+        },
+      };
+
+      let currentNet = "cross";
+
+      // ==========================================
+      // ระบบวาดภาพ
+      // ==========================================
+      let isDrawing = false;
+      let lastX = 0,
+        lastY = 0;
+
+      function drawGridGuide(context, highlightFaces = true) {
+        context.fillStyle = "#f1f5f9";
+        context.fillRect(0, 0, 300, 400);
+        const config = netConfigs[currentNet];
+
+        context.strokeStyle = "#e2e8f0";
+        for (let i = 0; i < 4; i++) {
+          for (let j = 0; j < 3; j++) {
+            context.strokeRect(j * faceSize, i * faceSize, faceSize, faceSize);
+          }
+        }
+
+        if (highlightFaces) {
+          config.faces.forEach((f) => {
+            context.fillStyle = "#ffffff";
+            context.fillRect(
+              f.x * faceSize,
+              f.y * faceSize,
+              faceSize,
+              faceSize,
+            );
+            context.strokeStyle = "#64748b";
+            context.lineWidth = 1;
+            context.strokeRect(
+              f.x * faceSize,
+              f.y * faceSize,
+              faceSize,
+              faceSize,
+            );
+
+            if (currentMode === "sandbox") {
+              context.fillStyle = "#94a3b8";
+              context.font = "12px Prompt";
+              context.textAlign = "center";
+              context.fillText(
+                f.name,
+                f.x * faceSize + 50,
+                f.y * faceSize + 50,
+              );
             }
-        };
-
-        let currentNet = 'cross';
-
-        // ==========================================
-        // ระบบ 2D Canvas (วาดภาพ)
-        // ==========================================
-        let isDrawing = false;
-        let lastX = 0, lastY = 0;
-
-        function drawGridGuide(context, highlightFaces = true) {
-            context.fillStyle = '#f1f5f9'; // พื้นหลังกระดาษ
-            context.fillRect(0, 0, 300, 400);
-
-            const config = netConfigs[currentNet];
-
-            // วาดตารางใสๆ
-            context.strokeStyle = '#e2e8f0';
-            for (let i = 0; i < 4; i++) {
-                for (let j = 0; j < 3; j++) {
-                    context.strokeRect(j * faceSize, i * faceSize, faceSize, faceSize);
-                }
-            }
-
-            // วาดหน้ากล่อง
-            if (highlightFaces) {
-                config.faces.forEach(f => {
-                    context.fillStyle = '#ffffff';
-                    context.fillRect(f.x * faceSize, f.y * faceSize, faceSize, faceSize);
-                    context.strokeStyle = '#64748b';
-                    context.lineWidth = 1;
-                    context.strokeRect(f.x * faceSize, f.y * faceSize, faceSize, faceSize);
-
-                    if (currentMode === 'sandbox') {
-                        context.fillStyle = '#94a3b8';
-                        context.font = '12px Prompt';
-                        context.textAlign = 'center';
-                        context.fillText(f.name, (f.x * faceSize) + 50, (f.y * faceSize) + 50);
-                    }
-                });
-            }
+          });
         }
+      }
 
-        canvas.addEventListener('mousedown', (e) => { isDrawing = true;[lastX, lastY] = [e.offsetX, e.offsetY]; });
-        canvas.addEventListener('mousemove', (e) => {
-            if (!isDrawing) return;
-            ctx.beginPath(); ctx.moveTo(lastX, lastY); ctx.lineTo(e.offsetX, e.offsetY);
-            ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke();
-            [lastX, lastY] = [e.offsetX, e.offsetY];
-        });
-        window.addEventListener('mouseup', () => isDrawing = false);
+      canvas.addEventListener("mousedown", (e) => {
+        isDrawing = true;
+        [lastX, lastY] = [e.offsetX, e.offsetY];
+      });
+      canvas.addEventListener("mousemove", (e) => {
+        if (!isDrawing) return;
+        ctx.beginPath();
+        ctx.moveTo(lastX, lastY);
+        ctx.lineTo(e.offsetX, e.offsetY);
+        ctx.strokeStyle = "#2563eb";
+        ctx.lineWidth = 4;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.stroke();
+        [lastX, lastY] = [e.offsetX, e.offsetY];
+      });
+      window.addEventListener("mouseup", () => (isDrawing = false));
 
-        function clearCanvas() { drawGridGuide(ctx); updateTextures(); }
-
-        function handleImageUpload(e) {
-            const reader = new FileReader();
-            reader.onload = function (event) {
-                const img = new Image();
-                img.onload = function () { ctx.drawImage(img, 0, 0, 300, 400); updateTextures(); }
-                img.src = event.target.result;
-            }
-            if (e.target.files[0]) reader.readAsDataURL(e.target.files[0]);
-        }
-
-        // ==========================================
-        // ระบบโจทย์จำลอง (Quiz Logic)
-        // ==========================================
-        const shapes = [
-            { name: 'วงกลม', draw: (c, x, y) => { c.beginPath(); c.arc(x + 50, y + 50, 30, 0, Math.PI * 2); c.fillStyle = '#ef4444'; c.fill(); } },
-            { name: 'สี่เหลี่ยม', draw: (c, x, y) => { c.fillStyle = '#3b82f6'; c.fillRect(x + 20, y + 20, 60, 60); } },
-            { name: 'สามเหลี่ยม', draw: (c, x, y) => { c.beginPath(); c.moveTo(x + 50, y + 15); c.lineTo(x + 80, y + 80); c.lineTo(x + 20, y + 80); c.fillStyle = '#10b981'; c.fill(); } },
-            { name: 'ดาว', draw: (c, x, y) => { drawStar(c, x + 50, y + 50, 5, 30, 15); c.fillStyle = '#f59e0b'; c.fill(); } },
-            { name: 'กากบาท', draw: (c, x, y) => { c.fillStyle = '#8b5cf6'; c.fillRect(x + 40, y + 15, 20, 70); c.fillRect(x + 15, y + 40, 70, 20); } },
-            { name: 'หัวใจ', draw: (c, x, y) => { c.fillStyle = '#ec4899'; c.font = '60px Arial'; c.textAlign = 'center'; c.fillText('❤', x + 50, y + 70); } }
-        ];
-
-        function drawStar(ctx, cx, cy, spikes, outerRadius, innerRadius) {
-            let rot = Math.PI / 2 * 3, x = cx, y = cy, step = Math.PI / spikes;
-            ctx.beginPath(); ctx.moveTo(cx, cy - outerRadius);
-            for (i = 0; i < spikes; i++) {
-                x = cx + Math.cos(rot) * outerRadius; y = cy + Math.sin(rot) * outerRadius; ctx.lineTo(x, y); rot += step;
-                x = cx + Math.cos(rot) * innerRadius; y = cy + Math.sin(rot) * innerRadius; ctx.lineTo(x, y); rot += step;
-            }
-            ctx.lineTo(cx, cy - outerRadius); ctx.closePath();
-        }
-
-        let currentQuizAnswerId = null;
-
-        function generateQuiz() {
-            // สุ่ม 6 รูปแบบ
-            let shuffledShapes = [...shapes].sort(() => 0.5 - Math.random());
-            let config = netConfigs[currentNet];
-
-            drawGridGuide(qCtx);
-
-            // วาดรูปลงบน Canvas สำหรับ Quiz
-            config.faces.forEach((face, index) => {
-                shuffledShapes[index].draw(qCtx, face.x * faceSize, face.y * faceSize);
-            });
-
-            // คัดลอกภาพไปให้ 3D เรนเดอร์ด้วย
-            ctx.drawImage(quizCanvas, 0, 0);
-            updateTextures();
-            document.getElementById('foldSlider').value = 0;
-            updateFold(0); // กางออก
-
-            // สุ่มคู่ตรงข้ามที่จะเป็นคำถาม
-            let randomPairIndex = Math.floor(Math.random() * config.oppositePairs.length);
-            let pair = config.oppositePairs[randomPairIndex];
-
-            // สลับว่าหน้าไหนเป็นโจทย์ หน้าไหนเป็นคำตอบ
-            let questionFaceId = Math.random() > 0.5 ? pair[0] : pair[1];
-            let answerFaceId = questionFaceId === pair[0] ? pair[1] : pair[0];
-
-            currentQuizAnswerId = answerFaceId;
-            let questionShape = shuffledShapes[questionFaceId];
-
-            // อัปเดต UI
-            document.getElementById('q-symbol').innerText = questionShape.name;
-            document.getElementById('q-symbol').style.color = qCtx.fillStyle; // ดึงสีมาโชว์ (หลอกๆ)
-
-            let choicesContainer = document.getElementById('choices-container');
-            choicesContainer.innerHTML = '';
-
-            // สุ่มตัวเลือก 4 ข้อ (คำตอบถูก 1 + ผิด 3)
-            let wrongOptions = [0, 1, 2, 3, 4, 5].filter(id => id !== answerFaceId && id !== questionFaceId);
-            wrongOptions = wrongOptions.sort(() => 0.5 - Math.random()).slice(0, 3);
-            let allChoices = [answerFaceId, ...wrongOptions].sort(() => 0.5 - Math.random());
-
-            allChoices.forEach(faceId => {
-                let btn = document.createElement('button');
-                btn.className = 'choice-btn';
-                btn.innerText = shuffledShapes[faceId].name;
-                btn.onclick = () => checkAnswer(btn, faceId);
-                choicesContainer.appendChild(btn);
-            });
-
-            // รีเซ็ต UI ตอบกลับ
-            let feedback = document.getElementById('quiz-feedback');
-            feedback.style.display = 'none';
-            document.getElementById('next-q-btn').style.display = 'none';
-        }
-
-        function checkAnswer(btn, selectedFaceId) {
-            // ปิดการคลิกซ้ำ
-            document.querySelectorAll('.choice-btn').forEach(b => b.style.pointerEvents = 'none');
-
-            let feedback = document.getElementById('quiz-feedback');
-            feedback.style.display = 'block';
-
-            if (selectedFaceId === currentQuizAnswerId) {
-                btn.classList.add('correct');
-                feedback.innerText = "🎉 ถูกต้อง! ลองดูโมเดล 3D ตอนพับสิ";
-                feedback.style.backgroundColor = "rgba(16, 185, 129, 0.2)";
-                feedback.style.color = "var(--success)";
-            } else {
-                btn.classList.add('wrong');
-                // หาปุ่มที่ถูกแล้ว highlight
-                document.querySelectorAll('.choice-btn').forEach(b => {
-                    if (b.innerText === shapes[currentQuizAnswerId].name) b.classList.add('correct');
-                });
-                feedback.innerText = "❌ ผิดครับ! ดูเฉลยที่โมเดล 3D นะ";
-                feedback.style.backgroundColor = "rgba(239, 68, 68, 0.2)";
-                feedback.style.color = "var(--danger)";
-            }
-
-            document.getElementById('next-q-btn').style.display = 'flex';
-
-            // Animate พับกล่องอัตโนมัติเพื่อเฉลย
-            animateFolding(0, 90, 1500);
-        }
-
-        function animateFolding(start, end, duration) {
-            let startTime = null;
-            let slider = document.getElementById('foldSlider');
-            function step(timestamp) {
-                if (!startTime) startTime = timestamp;
-                let progress = Math.min((timestamp - startTime) / duration, 1);
-                // Ease in out
-                let easeProgress = progress < .5 ? 2 * progress * progress : -1 + (4 - 2 * progress) * progress;
-                let currentAngle = start + (end - start) * easeProgress;
-                slider.value = currentAngle;
-                updateFold(currentAngle);
-                if (progress < 1) requestAnimationFrame(step);
-            }
-            requestAnimationFrame(step);
-        }
-
-        // ==========================================
-        // ระบบ 3D Three.js
-        // ==========================================
-        const container = document.getElementById('view3d');
-        const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
-        camera.position.set(3, 4, 6);
-
-        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-        renderer.setSize(container.clientWidth, container.clientHeight);
-        renderer.setPixelRatio(window.devicePixelRatio);
-        container.appendChild(renderer.domElement);
-
-        const controls = new THREE.OrbitControls(camera, renderer.domElement);
-        controls.enableDamping = true;
-
-        scene.add(new THREE.AmbientLight(0xffffff, 0.7));
-        const dirLight = new THREE.DirectionalLight(0xffffff, 0.5);
-        dirLight.position.set(5, 10, 5);
-        scene.add(dirLight);
-
-        let materials = [];
-        let rootGroup;
-        let hinges = {};
-
-        function updateTextures() {
-            materials = [];
-            const config = netConfigs[currentNet];
-
-            // ดึงภาพจาก Canvas หลักตามตำแหน่งพิกัดของ Net ปัจจุบัน
-            config.faces.forEach(face => {
-                const tempCanvas = document.createElement('canvas');
-                tempCanvas.width = faceSize; tempCanvas.height = faceSize;
-                const tCtx = tempCanvas.getContext('2d');
-                tCtx.drawImage(canvas, face.x * faceSize, face.y * faceSize, faceSize, faceSize, 0, 0, faceSize, faceSize);
-
-                const tex = new THREE.CanvasTexture(tempCanvas);
-                tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-                materials.push(new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, roughness: 0.3 }));
-            });
-            build3DBox();
-        }
-
-        function build3DBox() {
-            if (rootGroup) scene.remove(rootGroup);
-            rootGroup = new THREE.Group();
-            scene.add(rootGroup);
-            hinges = {};
-
-            const geo = new THREE.PlaneGeometry(1, 1);
-            const m = materials;
-
-            // Face 0 คือ Front (ฐานหลัก) เสมอ
-            const frontMesh = new THREE.Mesh(geo, m[0]);
-            frontMesh.rotation.x = -Math.PI / 2; // นอนราบ
-            rootGroup.add(frontMesh);
-
-            if (currentNet === 'cross') {
-                // ขวา
-                hinges.right = createHinge(frontMesh, geo, m[1], 0.5, 0, 'y', 1);
-                // ซ้าย
-                hinges.left = createHinge(frontMesh, geo, m[2], -0.5, 0, 'y', -1);
-                // บน
-                hinges.top = createHinge(frontMesh, geo, m[3], 0, -0.5, 'x', -1);
-                // ล่าง
-                hinges.bottom = createHinge(frontMesh, geo, m[4], 0, 0.5, 'x', 1);
-                // หลัง (ต่อจากล่าง)
-                hinges.back = createHinge(hinges.bottom.mesh, geo, m[5], 0, 0.5, 'x', 1);
-                // กลับหัวลายนิดนึงให้ตรงตอนพับ
-                hinges.back.mesh.rotation.z = Math.PI;
-                hinges.top.mesh.rotation.z = Math.PI;
-            }
-            else if (currentNet === 'tshape') {
-                hinges.right = createHinge(frontMesh, geo, m[1], 0.5, 0, 'y', 1);
-                hinges.left = createHinge(frontMesh, geo, m[2], -0.5, 0, 'y', -1);
-                // หลัง (ต่อจากขวา ทบไปอีกที)
-                hinges.back = createHinge(hinges.right.mesh, geo, m[3], 0.5, 0, 'y', 1);
-                hinges.top = createHinge(frontMesh, geo, m[4], 0, -0.5, 'x', -1);
-                hinges.bottom = createHinge(frontMesh, geo, m[5], 0, 0.5, 'x', 1);
-
-                hinges.top.mesh.rotation.z = Math.PI;
-            }
-
-            // ซิงค์ค่า Slider
-            updateFold(document.getElementById('foldSlider').value);
-        }
-
-        // Helper สร้างจุดหมุนบานพับ
-        function createHinge(parent, geo, mat, offsetX, offsetY, axis, sign) {
-            const hinge = new THREE.Group();
-            hinge.position.set(offsetX, offsetY, 0);
-            parent.add(hinge);
-
-            const mesh = new THREE.Mesh(geo, mat);
-            mesh.position.set(offsetX, offsetY, 0);
-            hinge.add(mesh);
-
-            return { group: hinge, mesh: mesh, axis: axis, sign: sign };
-        }
-
-        function updateFold(degree) {
-            const angle = (degree * Math.PI) / 180;
-
-            // ทำงานแบบ Universal ตาม properties ของบานพับ
-            for (let key in hinges) {
-                let h = hinges[key];
-                if (h.axis === 'y') h.group.rotation.y = -angle * h.sign;
-                if (h.axis === 'x') h.group.rotation.x = angle * h.sign;
-            }
-        }
-
-        document.getElementById('foldSlider').addEventListener('input', (e) => updateFold(e.target.value));
-
-        // ==========================================
-        // UI Logic
-        // ==========================================
-        function switchMode(mode) {
-            currentMode = mode;
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-            event.currentTarget.classList.add('active');
-
-            if (mode === 'sandbox') {
-                document.getElementById('sandbox-ui').style.display = 'block';
-                document.getElementById('quiz-ui').style.display = 'none';
-                clearCanvas();
-                document.getElementById('foldSlider').value = 0;
-                updateFold(0);
-            } else {
-                document.getElementById('sandbox-ui').style.display = 'none';
-                document.getElementById('quiz-ui').style.display = 'block';
-                generateQuiz();
-            }
-        }
-
-        function changeNetType() {
-            currentNet = document.getElementById('netSelector').value;
-            if (currentMode === 'sandbox') clearCanvas();
-            else generateQuiz();
-        }
-
-        // ==========================================
-        // Animation Loop & Resize
-        // ==========================================
-        window.addEventListener('resize', () => {
-            camera.aspect = container.clientWidth / container.clientHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(container.clientWidth, container.clientHeight);
-        });
-
-        function animate() {
-            requestAnimationFrame(animate);
-            controls.update();
-            renderer.render(scene, camera);
-        }
-
-        // Initial setup
+      function clearCanvas() {
         drawGridGuide(ctx);
         updateTextures();
-        animate();
+      }
 
+      // ==========================================
+      // ฟีเจอร์ใหม่: ระบบอัปโหลดและเลือกกรอบภาพ (Cropper)
+      // ==========================================
+      function openCropper(e) {
+        const files = e.target.files;
+        if (files && files.length > 0) {
+          const reader = new FileReader();
+          reader.onload = function (event) {
+            const imageToCrop = document.getElementById("imageToCrop");
+            imageToCrop.src = event.target.result;
+
+            document.getElementById("cropperModal").style.display = "flex";
+
+            if (cropperInstance) cropperInstance.destroy();
+
+            // สั่งเปิดตัวเลือกกรอบด้วยสัดส่วนคงที่ 3:4 (ตามสัดส่วนของแผงวาด 300x400)
+            cropperInstance = new Cropper(imageToCrop, {
+              aspectRatio: 3 / 4,
+              viewMode: 1,
+              background: false,
+              movable: true,
+              zoomable: true,
+              rotatable: false,
+              scalable: false,
+            });
+          };
+          reader.readAsDataURL(files[0]);
+        }
+      }
+
+      function saveCroppedImage() {
+        if (!cropperInstance) return;
+
+        // สั่งดึงภาพจากกรอบที่ผู้ใช้เลือก ย่อ/ขยาย ขนาดเป็น 300x400 อัตโนมัติ
+        const croppedCanvas = cropperInstance.getCroppedCanvas({
+          width: 300,
+          height: 400,
+        });
+
+        // นำภาพที่ได้ไปแปะลงหน้ากระดาษวาด
+        ctx.clearRect(0, 0, 300, 400);
+        ctx.drawImage(croppedCanvas, 0, 0);
+
+        // อัปเดตโครงสร้างโมเดล 3D ทันที
+        updateTextures();
+        closeCropper();
+      }
+
+      function closeCropper() {
+        document.getElementById("cropperModal").style.display = "none";
+        if (cropperInstance) {
+          cropperInstance.destroy();
+          cropperInstance = null;
+        }
+        document.getElementById("imgUpload").value = ""; // รีเซ็ต input file
+      }
+
+      // ==========================================
+      // ฟีเจอร์ใหม่: อนิเมชันพับกล่องอัตโนมัติ (Smooth Auto-Fold Toggle)
+      // ==========================================
+      function toggleAutoFold() {
+        if (isAnimating) return; // ล็อคปุ่มไว้หากกำลังรันอนิเมชันอยู่
+
+        const slider = document.getElementById("foldSlider");
+        const btn = document.getElementById("autoFoldBtn");
+        const startAngle = parseFloat(slider.value);
+
+        // เงื่อนไข: ถ้ากางอยู่ (หรือพับไม่สุด) ให้ "พับเข้า (90°)" แต่ถ้าพับสุดแล้วให้ "กางออก (0°)"
+        const targetAngle = startAngle >= 45 ? 0 : 90;
+        const duration = 1500; // ความเร็ว 1.5 วินาที
+        let startTime = null;
+
+        isAnimating = true;
+        btn.innerHTML =
+          targetAngle === 90
+            ? '<i class="fa-solid fa-spinner fa-spin"></i> กำลังพับกล่อง...'
+            : '<i class="fa-solid fa-spinner fa-spin"></i> กำลังกางออก...';
+
+        function animationStep(timestamp) {
+          if (!startTime) startTime = timestamp;
+          const elapsed = timestamp - startTime;
+          const progress = Math.min(elapsed / duration, 1);
+
+          // ใช้สูตรคณิตศาสตร์ Ease In Out ช่วยให้การเคลื่อนไหวดูสมูทนุ่มนวลขึ้น
+          const easeQuad =
+            progress < 0.5
+              ? 2 * progress * progress
+              : -1 + (4 - 2 * progress) * progress;
+
+          const currentAngle =
+            startAngle + (targetAngle - startAngle) * easeQuad;
+          slider.value = currentAngle;
+          updateFold(currentAngle);
+
+          if (progress < 1) {
+            requestAnimationFrame(animationStep);
+          } else {
+            isAnimating = false;
+            btn.innerHTML =
+              targetAngle === 90
+                ? '<i class="fa-solid fa-reply"></i> เล่นอนิเมชันกางกล่อง 🎬'
+                : '<i class="fa-solid fa-play"></i> เล่นอนิเมชันพับกล่อง 🎬';
+          }
+        }
+        requestAnimationFrame(animationStep);
+      }
+
+      // ==========================================
+      // ระบบโจทย์จำลอง (Quiz Logic)
+      // ==========================================
+      const shapes = [
+        {
+          name: "วงกลม",
+          draw: (c, x, y) => {
+            c.beginPath();
+            c.arc(x + 50, y + 50, 30, 0, Math.PI * 2);
+            c.fillStyle = "#ef4444";
+            c.fill();
+          },
+        },
+        {
+          name: "สี่เหลี่ยม",
+          draw: (c, x, y) => {
+            c.fillStyle = "#3b82f6";
+            c.fillRect(x + 20, y + 20, 60, 60);
+          },
+        },
+        {
+          name: "สามเหลี่ยม",
+          draw: (c, x, y) => {
+            c.beginPath();
+            c.moveTo(x + 50, y + 15);
+            c.lineTo(x + 80, y + 80);
+            c.lineTo(x + 20, y + 80);
+            c.fillStyle = "#10b981";
+            c.fill();
+          },
+        },
+        {
+          name: "ดาว",
+          draw: (c, x, y) => {
+            drawStar(c, x + 50, y + 50, 5, 30, 15);
+            c.fillStyle = "#f59e0b";
+            c.fill();
+          },
+        },
+        {
+          name: "กากบาท",
+          draw: (c, x, y) => {
+            c.fillStyle = "#8b5cf6";
+            c.fillRect(x + 40, y + 15, 20, 70);
+            c.fillRect(x + 15, y + 40, 70, 20);
+          },
+        },
+        {
+          name: "หัวใจ",
+          draw: (c, x, y) => {
+            c.fillStyle = "#ec4899";
+            c.font = "60px Arial";
+            c.textAlign = "center";
+            c.fillText("❤", x + 50, y + 70);
+          },
+        },
+      ];
+
+      function drawStar(ctx, cx, cy, spikes, outerRadius, innerRadius) {
+        let rot = (Math.PI / 2) * 3,
+          x = cx,
+          y = cy,
+          step = Math.PI / spikes;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - outerRadius);
+        for (i = 0; i < spikes; i++) {
+          x = cx + Math.cos(rot) * outerRadius;
+          y = cy + Math.sin(rot) * outerRadius;
+          ctx.lineTo(x, y);
+          rot += step;
+          x = cx + Math.cos(rot) * innerRadius;
+          y = cy + Math.sin(rot) * innerRadius;
+          ctx.lineTo(x, y);
+          rot += step;
+        }
+        ctx.lineTo(cx, cy - outerRadius);
+        ctx.closePath();
+      }
+
+      let currentQuizAnswerId = null;
+
+      function generateQuiz() {
+        let shuffledShapes = [...shapes].sort(() => 0.5 - Math.random());
+        let config = netConfigs[currentNet];
+
+        drawGridGuide(qCtx);
+        config.faces.forEach((face, index) => {
+          shuffledShapes[index].draw(
+            qCtx,
+            face.x * faceSize,
+            face.y * faceSize,
+          );
+        });
+
+        ctx.drawImage(quizCanvas, 0, 0);
+        updateTextures();
+        document.getElementById("foldSlider").value = 0;
+        updateFold(0);
+
+        let randomPairIndex = Math.floor(
+          Math.random() * config.oppositePairs.length,
+        );
+        let pair = config.oppositePairs[randomPairIndex];
+        let questionFaceId = Math.random() > 0.5 ? pair[0] : pair[1];
+        let answerFaceId = questionFaceId === pair[0] ? pair[1] : pair[0];
+
+        currentQuizAnswerId = answerFaceId;
+        let questionShape = shuffledShapes[questionFaceId];
+
+        document.getElementById("q-symbol").innerText = questionShape.name;
+
+        let choicesContainer = document.getElementById("choices-container");
+        choicesContainer.innerHTML = "";
+
+        let wrongOptions = [0, 1, 2, 3, 4, 5].filter(
+          (id) => id !== answerFaceId && id !== questionFaceId,
+        );
+        wrongOptions = wrongOptions.sort(() => 0.5 - Math.random()).slice(0, 3);
+        let allChoices = [answerFaceId, ...wrongOptions].sort(
+          () => 0.5 - Math.random(),
+        );
+
+        allChoices.forEach((faceId) => {
+          let btn = document.createElement("button");
+          btn.className = "choice-btn";
+          btn.innerText = shuffledShapes[faceId].name;
+          btn.onclick = () => checkAnswer(btn, faceId);
+          choicesContainer.appendChild(btn);
+        });
+
+        document.getElementById("quiz-feedback").style.display = "none";
+        document.getElementById("next-q-btn").style.display = "none";
+      }
+
+      function checkAnswer(btn, selectedFaceId) {
+        document
+          .querySelectorAll(".choice-btn")
+          .forEach((b) => (b.style.pointerEvents = "none"));
+        let feedback = document.getElementById("quiz-feedback");
+        feedback.style.display = "block";
+
+        if (selectedFaceId === currentQuizAnswerId) {
+          btn.classList.add("correct");
+          feedback.innerText = "🎉 ถูกต้อง! สังเกตอนิเมชันเฉลยการพับได้เลย";
+          feedback.style.backgroundColor = "rgba(16, 185, 129, 0.2)";
+          feedback.style.color = "var(--success)";
+        } else {
+          btn.classList.add("wrong");
+          document.querySelectorAll(".choice-btn").forEach((b) => {
+            if (b.innerText === shapes[currentQuizAnswerId].name)
+              b.classList.add("correct");
+          });
+          feedback.innerText =
+            "❌ ผิดครับ! ลองดูการพับประกอบเพื่อทำความเข้าใจนะ";
+          feedback.style.backgroundColor = "rgba(239, 68, 68, 0.2)";
+          feedback.style.color = "var(--danger)";
+        }
+
+        document.getElementById("next-q-btn").style.display = "flex";
+
+        // เล่นอนิเมชันพับเฉลยทันทีหลังจากเลือกตอบ
+        if (
+          !isAnimating &&
+          parseFloat(document.getElementById("foldSlider").value) === 0
+        ) {
+          toggleAutoFold();
+        }
+      }
+
+      // ==========================================
+      // ระบบ 3D Three.js Engine
+      // ==========================================
+      const container = document.getElementById("view3d");
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(
+        45,
+        container.clientWidth / container.clientHeight,
+        0.1,
+        100,
+      );
+      camera.position.set(3, 4, 6);
+
+      const renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+      });
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.setPixelRatio(window.devicePixelRatio);
+      container.appendChild(renderer.domElement);
+
+      const controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.5);
+      dirLight.position.set(5, 10, 5);
+      scene.add(dirLight);
+
+      let materials = [];
+      let rootGroup;
+      let hinges = {};
+
+      function updateTextures() {
+        materials = [];
+        const config = netConfigs[currentNet];
+
+        config.faces.forEach((face) => {
+          const tempCanvas = document.createElement("canvas");
+          tempCanvas.width = faceSize;
+          tempCanvas.height = faceSize;
+          const tCtx = tempCanvas.getContext("2d");
+          tCtx.drawImage(
+            canvas,
+            face.x * faceSize,
+            face.y * faceSize,
+            faceSize,
+            faceSize,
+            0,
+            0,
+            faceSize,
+            faceSize,
+          );
+
+          const tex = new THREE.CanvasTexture(tempCanvas);
+          tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+          materials.push(
+            new THREE.MeshStandardMaterial({
+              map: tex,
+              side: THREE.DoubleSide,
+              roughness: 0.3,
+            }),
+          );
+        });
+        build3DBox();
+      }
+
+      // ==========================================
+      // ฟังก์ชันสร้างกล่อง 3D (แก้ไขการจัดวาง Topology ใหม่ให้ต่อสนิท)
+      // ==========================================
+      function build3DBox() {
+        if (rootGroup) scene.remove(rootGroup);
+        rootGroup = new THREE.Group();
+        scene.add(rootGroup);
+        hinges = {};
+
+        const geo = new THREE.PlaneGeometry(1, 1);
+        const m = materials;
+
+        // หน้าฐาน (Front) วางไว้ที่จุดศูนย์กลาง (0,0,0) หันหน้าเข้าหากล้อง
+        const frontMesh = new THREE.Mesh(geo, m[0]);
+        rootGroup.add(frontMesh);
+
+        // ฟังก์ชันช่วยสร้างบานพับให้เชื่อมต่อกันได้สนิท
+        function addFace(
+          parentMesh,
+          mat,
+          hingeX,
+          hingeY,
+          meshOffsetX,
+          meshOffsetY,
+          foldAxis,
+          foldMultiplier,
+        ) {
+          const hinge = new THREE.Group();
+          hinge.position.set(hingeX, hingeY, 0); // จุดที่ติดกับแผ่นแม่
+          parentMesh.add(hinge);
+
+          const mesh = new THREE.Mesh(geo, mat);
+          mesh.position.set(meshOffsetX, meshOffsetY, 0); // ขยับแผ่นให้ออกไปจากจุดพับ
+          hinge.add(mesh);
+
+          return {
+            group: hinge,
+            mesh: mesh,
+            axis: foldAxis,
+            mult: foldMultiplier,
+          };
+        }
+
+        // ตั้งค่าการพับให้ลายอยู่ "ด้านนอก" กล่อง (พับไปทางแกน -Z)
+        if (currentNet === "cross") {
+          hinges.right = addFace(frontMesh, m[1], 0.5, 0, 0.5, 0, "y", 1);
+          hinges.left = addFace(frontMesh, m[2], -0.5, 0, -0.5, 0, "y", -1);
+          hinges.top = addFace(frontMesh, m[3], 0, 0.5, 0, 0.5, "x", -1);
+          hinges.bottom = addFace(frontMesh, m[4], 0, -0.5, 0, -0.5, "x", 1);
+
+          // Back ต่อจาก Bottom
+          hinges.back = addFace(
+            hinges.bottom.mesh,
+            m[5],
+            0,
+            -0.5,
+            0,
+            -0.5,
+            "x",
+            1,
+          );
+        } else if (currentNet === "tshape") {
+          hinges.right = addFace(frontMesh, m[1], 0.5, 0, 0.5, 0, "y", 1);
+          hinges.left = addFace(frontMesh, m[2], -0.5, 0, -0.5, 0, "y", -1);
+          hinges.top = addFace(frontMesh, m[4], 0, 0.5, 0, 0.5, "x", -1);
+          hinges.bottom = addFace(frontMesh, m[5], 0, -0.5, 0, -0.5, "x", 1);
+
+          // Back ต่อจาก Right
+          hinges.back = addFace(
+            hinges.right.mesh,
+            m[3],
+            0.5,
+            0,
+            0.5,
+            0,
+            "y",
+            1,
+          );
+        }
+
+        // ปรับมุมกล้องเริ่มต้นให้มองเห็นภาพรวมของกล่องได้ชัดเจนขึ้น
+        rootGroup.rotation.x = Math.PI / 8;
+        rootGroup.rotation.y = -Math.PI / 6;
+
+        updateFold(document.getElementById("foldSlider").value);
+      }
+
+      // ==========================================
+      // ฟังก์ชันควบคุมองศาการพับ (ปรับปรุงแกนคณิตศาสตร์)
+      // ==========================================
+      function updateFold(degree) {
+        const angle = (degree * Math.PI) / 180;
+        for (let key in hinges) {
+          let h = hinges[key];
+          if (h.axis === "y") h.group.rotation.y = angle * h.mult;
+          if (h.axis === "x") h.group.rotation.x = angle * h.mult;
+        }
+      }
+      document.getElementById("foldSlider").addEventListener("input", (e) => {
+        if (!isAnimating) updateFold(e.target.value);
+      });
+
+      // ==========================================
+      // UI Control Logic
+      // ==========================================
+      function switchMode(mode) {
+        currentMode = mode;
+        document
+          .querySelectorAll(".tab-btn")
+          .forEach((b) => b.classList.remove("active"));
+        event.currentTarget.classList.add("active");
+
+        if (mode === "sandbox") {
+          document.getElementById("sandbox-ui").style.display = "block";
+          document.getElementById("quiz-ui").style.display = "none";
+          clearCanvas();
+          document.getElementById("foldSlider").value = 0;
+          updateFold(0);
+        } else {
+          document.getElementById("sandbox-ui").style.display = "none";
+          document.getElementById("quiz-ui").style.display = "block";
+          generateQuiz();
+        }
+      }
+
+      function changeNetType() {
+        currentNet = document.getElementById("netSelector").value;
+        if (currentMode === "sandbox") clearCanvas();
+        else generateQuiz();
+      }
+
+      window.addEventListener("resize", () => {
+        camera.aspect = container.clientWidth / container.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(container.clientWidth, container.clientHeight);
+      });
+
+      function animate() {
+        requestAnimationFrame(animate);
+        controls.update();
+        renderer.render(scene, camera);
+      }
+
+      drawGridGuide(ctx);
+      updateTextures();
+      animate();
     </script>
-</body>
-
+  </body>
 </html>
