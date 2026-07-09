@@ -3,7 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TGAT 2 Spatial Reasoning - Advanced 3D Box Simulator</title>
+    <title>
+      TGAT 2 Spatial Reasoning - Advanced 3D Box Simulator (11 Nets Edition)
+    </title>
     <link
       href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600;700&display=swap"
       rel="stylesheet"
@@ -137,6 +139,8 @@
       }
       canvas {
         cursor: crosshair;
+        max-width: 100%;
+        height: auto;
       }
 
       /* Buttons */
@@ -252,7 +256,7 @@
         pointer-events: none;
       }
 
-      /* Cropper Modal (หน้าต่างเลือกกรอบภาพ) */
+      /* Cropper Modal */
       #cropperModal {
         display: none;
         position: fixed;
@@ -298,7 +302,8 @@
   <body>
     <header>
       <h1>
-        <i class="fa-solid fa-cube"></i> TGAT 2 มิติสัมพันธ์ : การพับกล่อง
+        <i class="fa-solid fa-cube"></i> TGAT 2 มิติสัมพันธ์ :
+        การพับกล่องลูกบาศก์
       </h1>
       <div class="mode-tabs">
         <button class="tab-btn active" onclick="switchMode('sandbox')">
@@ -314,22 +319,55 @@
       <div class="sidebar">
         <div class="card">
           <h3>
-            <i class="fa-solid fa-border-all"></i> 1. เลือกรูปแบบแพทเทิร์น (Net)
+            <i class="fa-solid fa-border-all"></i> 1. เลือกรูปแบบแพทเทิร์น (ครบ
+            11 แบบ)
           </h3>
           <select id="netSelector" onchange="changeNetType()">
-            <option value="cross">แบบที่ 1: ไม้กางเขน (Cross)</option>
-            <option value="tshape">แบบที่ 2: แถวยาว (T-Shape)</option>
+            <option value="net1">
+              แบบที่ 1: ไม้กางเขนมาตรฐาน (Cross 1-4-1)
+            </option>
+            <option value="net2">แบบที่ 2: แถวยาวตัว T (T-Shape 1-4-1)</option>
+            <option value="net3">
+              แบบที่ 3: ขั้นบันไดเดี่ยว (Z-Shape 1-4-1)
+            </option>
+            <option value="net4">
+              แบบที่ 4: กางเขนเยื้องมุม (Shifted Cross 1-4-1)
+            </option>
+            <option value="net5">แบบที่ 5: แขนคู่ทรง L (2-3-1 Type A)</option>
+            <option value="net6">แบบที่ 6: ทรงหมวกจีน (2-3-1 Type B)</option>
+            <option value="net7">แบบที่ 7: ทรงปีกนกบิน (2-3-1 Type C)</option>
+            <option value="net8">
+              แบบที่ 8: ขั้นบันไดคู่กว้าง (2-2-2 Double Z)
+            </option>
+            <option value="net9">
+              แบบที่ 9: ขั้นบันไดสลับฟันปลา (3-3 Zigzag)
+            </option>
+            <option value="net10">
+              แบบที่ 10: กางเขนฐานต่ำคู่ขนาน (Low-Cross 1-4-1)
+            </option>
+            <option value="net11">แบบที่ 11: ทรงตะขอคว่ำ (2-3-1 Type D)</option>
           </select>
         </div>
 
         <div id="sandbox-ui" class="card">
           <h3><i class="fa-solid fa-palette"></i> 2. สร้างลวดลายกล่อง</h3>
           <div class="canvas-wrapper">
-            <canvas id="textureCanvas" width="300" height="400"></canvas>
+            <canvas id="textureCanvas" width="400" height="400"></canvas>
           </div>
+
+          <div style="display: flex; gap: 10px; margin-bottom: 10px">
+            <button class="btn btn-outline" onclick="rotateCanvas(-90)">
+              <i class="fa-solid fa-rotate-left"></i> ทวนเข็ม 90°
+            </button>
+            <button class="btn btn-outline" onclick="rotateCanvas(90)">
+              <i class="fa-solid fa-rotate-right"></i> ตามเข็ม 90°
+            </button>
+          </div>
+
           <button class="btn btn-primary" onclick="updateTextures()">
             <i class="fa-solid fa-rotate"></i> อัปเดตลวดลายลง 3D
           </button>
+
           <div style="display: flex; gap: 10px">
             <button
               class="btn btn-outline"
@@ -361,7 +399,7 @@
             <span id="q-symbol" style="color: white">?</span>
           </p>
           <div class="canvas-wrapper">
-            <canvas id="quizCanvas" width="300" height="400"></canvas>
+            <canvas id="quizCanvas" width="400" height="400"></canvas>
           </div>
           <div class="choices-grid" id="choices-container"></div>
           <div id="quiz-feedback"></div>
@@ -369,6 +407,7 @@
             class="btn btn-primary"
             id="next-q-btn"
             style="margin-top: 15px; display: none"
+            onfocus="this.blur()"
             onclick="generateQuiz()"
           >
             <i class="fa-solid fa-forward"></i> ข้อต่อไป
@@ -419,7 +458,7 @@
       <div class="cropper-container-box">
         <h3 style="margin-bottom: 10px">
           <i class="fa-solid fa-crop-simple"></i>
-          ลากกรอบให้ตรงกับแผ่นพับกล่องของคุณ
+          ลากกรอบภาพให้ได้สัดส่วนสี่เหลี่ยมจัตุรัสของแผ่นพับกล่อง
         </h3>
         <div class="cropper-area">
           <img id="imageToCrop" src="" alt="Upload Source" />
@@ -437,7 +476,7 @@
 
     <script>
       // ==========================================
-      // ตั้งค่าตัวแปรหลักและ Canvas
+      // ตั้งค่าตัวแปรหลักและ Canvas (4x4 Grid เพื่อให้รองรับครบ 11 แบบ)
       // ==========================================
       const canvas = document.getElementById("textureCanvas");
       const quizCanvas = document.getElementById("quizCanvas");
@@ -446,45 +485,793 @@
       const faceSize = 100;
       let currentMode = "sandbox";
       let cropperInstance = null;
-      let isAnimating = false; // สำหรับป้องกันการกดซ้ำระหว่างเล่นอนิเมชัน
+      let isAnimating = false;
 
+      // กฎจับคู่ด้านตรงข้ามสากลของลูกบาศก์ (0-Front vs 5-Back, 1-Right vs 2-Left, 3-Top vs 4-Bottom)
+      const universalOppositePairs = [
+        [0, 5],
+        [1, 2],
+        [3, 4],
+      ];
+
+      // โครงสร้างข้อมูล 11 รูปแบบ พร้อมกำหนดทิศทางการพับแบบโครงสร้างต้นไม้ (Recursive Tree Setup)
       const netConfigs = {
-        cross: {
+        net1: {
           faces: [
             { id: 0, x: 1, y: 1, name: "Front (ฐาน)" },
-            { id: 1, x: 2, y: 1, name: "Right" },
-            { id: 2, x: 0, y: 1, name: "Left" },
-            { id: 3, x: 1, y: 0, name: "Top" },
-            { id: 4, x: 1, y: 2, name: "Bottom" },
-            { id: 5, x: 1, y: 3, name: "Back" },
-          ],
-          oppositePairs: [
-            [0, 5],
-            [1, 2],
-            [3, 4],
+            {
+              id: 1,
+              x: 2,
+              y: 1,
+              name: "Right",
+              parentId: 0,
+              hingeX: 0.5,
+              hingeY: 0,
+              meshOffsetX: 0.5,
+              meshOffsetY: 0,
+              axis: "y",
+              mult: 1,
+            },
+            {
+              id: 2,
+              x: 0,
+              y: 1,
+              name: "Left",
+              parentId: 0,
+              hingeX: -0.5,
+              hingeY: 0,
+              meshOffsetX: -0.5,
+              meshOffsetY: 0,
+              axis: "y",
+              mult: -1,
+            },
+            {
+              id: 3,
+              x: 1,
+              y: 0,
+              name: "Top",
+              parentId: 0,
+              hingeX: 0,
+              hingeY: 0.5,
+              meshOffsetX: 0,
+              meshOffsetY: 0.5,
+              axis: "x",
+              mult: -1,
+            },
+            {
+              id: 4,
+              x: 1,
+              y: 2,
+              name: "Bottom",
+              parentId: 0,
+              hingeX: 0,
+              hingeY: -0.5,
+              meshOffsetX: 0,
+              meshOffsetY: -0.5,
+              axis: "x",
+              mult: 1,
+            },
+            {
+              id: 5,
+              x: 1,
+              y: 3,
+              name: "Back",
+              parentId: 4,
+              hingeX: 0,
+              hingeY: -0.5,
+              meshOffsetX: 0,
+              meshOffsetY: -0.5,
+              axis: "x",
+              mult: 1,
+            },
           ],
         },
-        tshape: {
+        net2: {
           faces: [
             { id: 0, x: 1, y: 1, name: "Front (ฐาน)" },
-            { id: 1, x: 2, y: 1, name: "Right" },
-            { id: 2, x: 0, y: 1, name: "Left" },
-            { id: 3, x: 3, y: 1, name: "Back" },
-            { id: 4, x: 1, y: 0, name: "Top" },
-            { id: 5, x: 1, y: 2, name: "Bottom" },
+            {
+              id: 1,
+              x: 2,
+              y: 1,
+              name: "Right",
+              parentId: 0,
+              hingeX: 0.5,
+              hingeY: 0,
+              meshOffsetX: 0.5,
+              meshOffsetY: 0,
+              axis: "y",
+              mult: 1,
+            },
+            {
+              id: 2,
+              x: 0,
+              y: 1,
+              name: "Left",
+              parentId: 0,
+              hingeX: -0.5,
+              hingeY: 0,
+              meshOffsetX: -0.5,
+              meshOffsetY: 0,
+              axis: "y",
+              mult: -1,
+            },
+            {
+              id: 3,
+              x: 1,
+              y: 0,
+              name: "Top",
+              parentId: 0,
+              hingeX: 0,
+              hingeY: 0.5,
+              meshOffsetX: 0,
+              meshOffsetY: 0.5,
+              axis: "x",
+              mult: -1,
+            },
+            {
+              id: 4,
+              x: 1,
+              y: 2,
+              name: "Bottom",
+              parentId: 0,
+              hingeX: 0,
+              hingeY: -0.5,
+              meshOffsetX: 0,
+              meshOffsetY: -0.5,
+              axis: "x",
+              mult: 1,
+            },
+            {
+              id: 5,
+              x: 3,
+              y: 1,
+              name: "Back",
+              parentId: 1,
+              hingeX: 0.5,
+              hingeY: 0,
+              meshOffsetX: 0.5,
+              meshOffsetY: 0,
+              axis: "y",
+              mult: 1,
+            },
           ],
-          oppositePairs: [
-            [0, 3],
-            [1, 2],
-            [4, 5],
+        },
+        net3: {
+          faces: [
+            { id: 0, x: 0, y: 1, name: "Front (ฐาน)" },
+            {
+              id: 1,
+              x: 1,
+              y: 1,
+              name: "Right",
+              parentId: 0,
+              hingeX: 0.5,
+              hingeY: 0,
+              meshOffsetX: 0.5,
+              meshOffsetY: 0,
+              axis: "y",
+              mult: 1,
+            },
+            {
+              id: 5,
+              x: 2,
+              y: 1,
+              name: "Back",
+              parentId: 1,
+              hingeX: 0.5,
+              hingeY: 0,
+              meshOffsetX: 0.5,
+              meshOffsetY: 0,
+              axis: "y",
+              mult: 1,
+            },
+            {
+              id: 3,
+              x: 0,
+              y: 0,
+              name: "Top",
+              parentId: 0,
+              hingeX: 0,
+              hingeY: 0.5,
+              meshOffsetX: 0,
+              meshOffsetY: 0.5,
+              axis: "x",
+              mult: -1,
+            },
+            {
+              id: 4,
+              x: 0,
+              y: 2,
+              name: "Bottom",
+              parentId: 0,
+              hingeX: 0,
+              hingeY: -0.5,
+              meshOffsetX: 0,
+              meshOffsetY: -0.5,
+              axis: "x",
+              mult: 1,
+            },
+            {
+              id: 2,
+              x: 0,
+              y: 3,
+              name: "Left",
+              parentId: 4,
+              hingeX: 0,
+              hingeY: -0.5,
+              meshOffsetX: 0,
+              meshOffsetY: -0.5,
+              axis: "x",
+              mult: 1,
+            },
+          ],
+        },
+        net4: {
+          faces: [
+            { id: 0, x: 1, y: 1, name: "Front (ฐาน)" },
+            {
+              id: 1,
+              x: 2,
+              y: 1,
+              name: "Right",
+              parentId: 0,
+              hingeX: 0.5,
+              hingeY: 0,
+              meshOffsetX: 0.5,
+              meshOffsetY: 0,
+              axis: "y",
+              mult: 1,
+            },
+            {
+              id: 2,
+              x: 0,
+              y: 1,
+              name: "Left",
+              parentId: 0,
+              hingeX: -0.5,
+              hingeY: 0,
+              meshOffsetX: -0.5,
+              meshOffsetY: 0,
+              axis: "y",
+              mult: -1,
+            },
+            {
+              id: 3,
+              x: 1,
+              y: 0,
+              name: "Top",
+              parentId: 0,
+              hingeX: 0,
+              hingeY: 0.5,
+              meshOffsetX: 0,
+              meshOffsetY: 0.5,
+              axis: "x",
+              mult: -1,
+            },
+            {
+              id: 4,
+              x: 2,
+              y: 2,
+              name: "Bottom",
+              parentId: 1,
+              hingeX: 0,
+              hingeY: -0.5,
+              meshOffsetX: 0,
+              meshOffsetY: -0.5,
+              axis: "x",
+              mult: 1,
+            },
+            {
+              id: 5,
+              x: 2,
+              y: 3,
+              name: "Back",
+              parentId: 4,
+              hingeX: 0,
+              hingeY: -0.5,
+              meshOffsetX: 0,
+              meshOffsetY: -0.5,
+              axis: "x",
+              mult: 1,
+            },
+          ],
+        },
+        net5: {
+          faces: [
+            { id: 0, x: 0, y: 1, name: "Front (ฐาน)" },
+            {
+              id: 1,
+              x: 1,
+              y: 1,
+              name: "Right",
+              parentId: 0,
+              hingeX: 0.5,
+              hingeY: 0,
+              meshOffsetX: 0.5,
+              meshOffsetY: 0,
+              axis: "y",
+              mult: 1,
+            },
+            {
+              id: 3,
+              x: 0,
+              y: 0,
+              name: "Top",
+              parentId: 0,
+              hingeX: 0,
+              hingeY: 0.5,
+              meshOffsetX: 0,
+              meshOffsetY: 0.5,
+              axis: "x",
+              mult: -1,
+            },
+            {
+              id: 5,
+              x: 1,
+              y: 0,
+              name: "Back",
+              parentId: 3,
+              hingeX: 0.5,
+              hingeY: 0,
+              meshOffsetX: 0.5,
+              meshOffsetY: 0,
+              axis: "y",
+              mult: 1,
+            },
+            {
+              id: 4,
+              x: 0,
+              y: 2,
+              name: "Bottom",
+              parentId: 0,
+              hingeX: 0,
+              hingeY: -0.5,
+              meshOffsetX: 0,
+              meshOffsetY: -0.5,
+              axis: "x",
+              mult: 1,
+            },
+            {
+              id: 2,
+              x: 0,
+              y: 3,
+              name: "Left",
+              parentId: 4,
+              hingeX: 0,
+              hingeY: -0.5,
+              meshOffsetX: 0,
+              meshOffsetY: -0.5,
+              axis: "x",
+              mult: 1,
+            },
+          ],
+        },
+        net6: {
+          faces: [
+            { id: 0, x: 1, y: 1, name: "Front (ฐาน)" },
+            {
+              id: 1,
+              x: 2,
+              y: 1,
+              name: "Right",
+              parentId: 0,
+              hingeX: 0.5,
+              hingeY: 0,
+              meshOffsetX: 0.5,
+              meshOffsetY: 0,
+              axis: "y",
+              mult: 1,
+            },
+            {
+              id: 2,
+              x: 0,
+              y: 1,
+              name: "Left",
+              parentId: 0,
+              hingeX: -0.5,
+              hingeY: 0,
+              meshOffsetX: -0.5,
+              meshOffsetY: 0,
+              axis: "y",
+              mult: -1,
+            },
+            {
+              id: 3,
+              x: 1,
+              y: 0,
+              name: "Top",
+              parentId: 0,
+              hingeX: 0,
+              hingeY: 0.5,
+              meshOffsetX: 0,
+              meshOffsetY: 0.5,
+              axis: "x",
+              mult: -1,
+            },
+            {
+              id: 5,
+              x: 2,
+              y: 0,
+              name: "Back",
+              parentId: 3,
+              hingeX: 0.5,
+              hingeY: 0,
+              meshOffsetX: 0.5,
+              meshOffsetY: 0,
+              axis: "y",
+              mult: 1,
+            },
+            {
+              id: 4,
+              x: 1,
+              y: 2,
+              name: "Bottom",
+              parentId: 0,
+              hingeX: 0,
+              hingeY: -0.5,
+              meshOffsetX: 0,
+              meshOffsetY: -0.5,
+              axis: "x",
+              mult: 1,
+            },
+          ],
+        },
+        net7: {
+          faces: [
+            { id: 0, x: 1, y: 1, name: "Front (ฐาน)" },
+            {
+              id: 1,
+              x: 2,
+              y: 1,
+              name: "Right",
+              parentId: 0,
+              hingeX: 0.5,
+              hingeY: 0,
+              meshOffsetX: 0.5,
+              meshOffsetY: 0,
+              axis: "y",
+              mult: 1,
+            },
+            {
+              id: 5,
+              x: 3,
+              y: 1,
+              name: "Back",
+              parentId: 1,
+              hingeX: 0.5,
+              hingeY: 0,
+              meshOffsetX: 0.5,
+              meshOffsetY: 0,
+              axis: "y",
+              mult: 1,
+            },
+            {
+              id: 3,
+              x: 1,
+              y: 0,
+              name: "Top",
+              parentId: 0,
+              hingeX: 0,
+              hingeY: 0.5,
+              meshOffsetX: 0,
+              meshOffsetY: 0.5,
+              axis: "x",
+              mult: -1,
+            },
+            {
+              id: 2,
+              x: 0,
+              y: 0,
+              name: "Left",
+              parentId: 3,
+              hingeX: -0.5,
+              hingeY: 0,
+              meshOffsetX: -0.5,
+              meshOffsetY: 0,
+              axis: "y",
+              mult: -1,
+            },
+            {
+              id: 4,
+              x: 1,
+              y: 2,
+              name: "Bottom",
+              parentId: 0,
+              hingeX: 0,
+              hingeY: -0.5,
+              meshOffsetX: 0,
+              meshOffsetY: -0.5,
+              axis: "x",
+              mult: 1,
+            },
+          ],
+        },
+        net8: {
+          faces: [
+            { id: 0, x: 1, y: 1, name: "Front (ฐาน)" },
+            {
+              id: 1,
+              x: 2,
+              y: 1,
+              name: "Right",
+              parentId: 0,
+              hingeX: 0.5,
+              hingeY: 0,
+              meshOffsetX: 0.5,
+              meshOffsetY: 0,
+              axis: "y",
+              mult: 1,
+            },
+            {
+              id: 3,
+              x: 1,
+              y: 0,
+              name: "Top",
+              parentId: 0,
+              hingeX: 0,
+              hingeY: 0.5,
+              meshOffsetX: 0,
+              meshOffsetY: 0.5,
+              axis: "x",
+              mult: -1,
+            },
+            {
+              id: 5,
+              x: 0,
+              y: 0,
+              name: "Back",
+              parentId: 3,
+              hingeX: -0.5,
+              hingeY: 0,
+              meshOffsetX: -0.5,
+              meshOffsetY: 0,
+              axis: "y",
+              mult: -1,
+            },
+            {
+              id: 4,
+              x: 2,
+              y: 2,
+              name: "Bottom",
+              parentId: 1,
+              hingeX: 0,
+              hingeY: -0.5,
+              meshOffsetX: 0,
+              meshOffsetY: -0.5,
+              axis: "x",
+              mult: 1,
+            },
+            {
+              id: 2,
+              x: 3,
+              y: 2,
+              name: "Left",
+              parentId: 4,
+              hingeX: 0.5,
+              hingeY: 0,
+              meshOffsetX: 0.5,
+              meshOffsetY: 0,
+              axis: "y",
+              mult: 1,
+            },
+          ],
+        },
+        net9: {
+          faces: [
+            { id: 3, x: 1, y: 0, name: "Top" },
+            {
+              id: 2,
+              x: 0,
+              y: 0,
+              name: "Left",
+              parentId: 3,
+              hingeX: -0.5,
+              hingeY: 0,
+              meshOffsetX: -0.5,
+              meshOffsetY: 0,
+              axis: "y",
+              mult: -1,
+            },
+            {
+              id: 1,
+              x: 2,
+              y: 0,
+              name: "Right",
+              parentId: 3,
+              hingeX: 0.5,
+              hingeY: 0,
+              meshOffsetX: 0.5,
+              meshOffsetY: 0,
+              axis: "y",
+              mult: 1,
+            },
+            {
+              id: 0,
+              x: 1,
+              y: 1,
+              name: "Front (ฐาน)",
+              parentId: 3,
+              hingeX: 0,
+              hingeY: -0.5,
+              meshOffsetX: 0,
+              meshOffsetY: -0.5,
+              axis: "x",
+              mult: 1,
+            },
+            {
+              id: 4,
+              x: 2,
+              y: 1,
+              name: "Bottom",
+              parentId: 1,
+              hingeX: 0,
+              hingeY: -0.5,
+              meshOffsetX: 0,
+              meshOffsetY: -0.5,
+              axis: "x",
+              mult: 1,
+            },
+            {
+              id: 5,
+              x: 3,
+              y: 1,
+              name: "Back",
+              parentId: 4,
+              hingeX: 0.5,
+              hingeY: 0,
+              meshOffsetX: 0.5,
+              meshOffsetY: 0,
+              axis: "y",
+              mult: 1,
+            },
+          ],
+        },
+        net10: {
+          faces: [
+            { id: 4, x: 1, y: 2, name: "Bottom" },
+            {
+              id: 0,
+              x: 1,
+              y: 1,
+              name: "Front (ฐาน)",
+              parentId: 4,
+              hingeX: 0,
+              hingeY: 0.5,
+              meshOffsetX: 0,
+              meshOffsetY: 0.5,
+              axis: "x",
+              mult: -1,
+            },
+            {
+              id: 3,
+              x: 1,
+              y: 0,
+              name: "Top",
+              parentId: 0,
+              hingeX: 0,
+              hingeY: 0.5,
+              meshOffsetX: 0,
+              meshOffsetY: 0.5,
+              axis: "x",
+              mult: -1,
+            },
+            {
+              id: 2,
+              x: 0,
+              y: 2,
+              name: "Left",
+              parentId: 4,
+              hingeX: -0.5,
+              hingeY: 0,
+              meshOffsetX: -0.5,
+              meshOffsetY: 0,
+              axis: "y",
+              mult: -1,
+            },
+            {
+              id: 1,
+              x: 2,
+              y: 2,
+              name: "Right",
+              parentId: 4,
+              hingeX: 0.5,
+              hingeY: 0,
+              meshOffsetX: 0.5,
+              meshOffsetY: 0,
+              axis: "y",
+              mult: 1,
+            },
+            {
+              id: 5,
+              x: 1,
+              y: 3,
+              name: "Back",
+              parentId: 4,
+              hingeX: 0,
+              hingeY: -0.5,
+              meshOffsetX: 0,
+              meshOffsetY: -0.5,
+              axis: "x",
+              mult: 1,
+            },
+          ],
+        },
+        net11: {
+          faces: [
+            { id: 0, x: 1, y: 1, name: "Front (ฐาน)" },
+            {
+              id: 1,
+              x: 2,
+              y: 1,
+              name: "Right",
+              parentId: 0,
+              hingeX: 0.5,
+              hingeY: 0,
+              meshOffsetX: 0.5,
+              meshOffsetY: 0,
+              axis: "y",
+              mult: 1,
+            },
+            {
+              id: 2,
+              x: 0,
+              y: 1,
+              name: "Left",
+              parentId: 0,
+              hingeX: -0.5,
+              hingeY: 0,
+              meshOffsetX: -0.5,
+              meshOffsetY: 0,
+              axis: "y",
+              mult: -1,
+            },
+            {
+              id: 3,
+              x: 1,
+              y: 0,
+              name: "Top",
+              parentId: 0,
+              hingeX: 0,
+              hingeY: 0.5,
+              meshOffsetX: 0,
+              meshOffsetY: 0.5,
+              axis: "x",
+              mult: -1,
+            },
+            {
+              id: 4,
+              x: 1,
+              y: 2,
+              name: "Bottom",
+              parentId: 0,
+              hingeX: 0,
+              hingeY: -0.5,
+              meshOffsetX: 0,
+              meshOffsetY: -0.5,
+              axis: "x",
+              mult: 1,
+            },
+            {
+              id: 5,
+              x: 2,
+              y: 2,
+              name: "Back",
+              parentId: 4,
+              hingeX: 0.5,
+              hingeY: 0,
+              meshOffsetX: 0.5,
+              meshOffsetY: 0,
+              axis: "y",
+              mult: 1,
+            },
           ],
         },
       };
 
-      let currentNet = "cross";
+      let currentNet = "net1";
 
       // ==========================================
-      // ระบบวาดภาพ
+      // ระบบกระดานวาดลวดลาย
       // ==========================================
       let isDrawing = false;
       let lastX = 0,
@@ -492,12 +1279,12 @@
 
       function drawGridGuide(context, highlightFaces = true) {
         context.fillStyle = "#f1f5f9";
-        context.fillRect(0, 0, 300, 400);
+        context.fillRect(0, 0, 400, 400);
         const config = netConfigs[currentNet];
 
         context.strokeStyle = "#e2e8f0";
         for (let i = 0; i < 4; i++) {
-          for (let j = 0; j < 3; j++) {
+          for (let j = 0; j < 4; j++) {
             context.strokeRect(j * faceSize, i * faceSize, faceSize, faceSize);
           }
         }
@@ -556,9 +1343,35 @@
         drawGridGuide(ctx);
         updateTextures();
       }
+      // ฟังก์ชันหมุนภาพบน Canvas 90 องศา
+      function rotateCanvas(degrees) {
+        const tempCanvas = document.createElement("canvas");
+        tempCanvas.width = 400;
+        tempCanvas.height = 400;
+        const tCtx = tempCanvas.getContext("2d");
+
+        // 1. คัดลอกภาพปัจจุบันลง Canvas ชั่วคราว
+        tCtx.drawImage(canvas, 0, 0);
+
+        // 2. เคลียร์ Canvas หลัก
+        ctx.clearRect(0, 0, 400, 400);
+
+        // 3. หมุน Context
+        ctx.save();
+        ctx.translate(200, 200); // ย้ายจุดหมุนมาที่กึ่งกลาง
+        ctx.rotate((degrees * Math.PI) / 180);
+        ctx.translate(-200, -200); // ย้ายจุดหมุนกลับ
+
+        // 4. วาดรูปที่หมุนแล้ว
+        ctx.drawImage(tempCanvas, 0, 0);
+        ctx.restore();
+
+        // 5. อัปเดตให้ 3D แสดงผลตามภาพที่หมุน
+        updateTextures();
+      }
 
       // ==========================================
-      // ฟีเจอร์ใหม่: ระบบอัปโหลดและเลือกกรอบภาพ (Cropper)
+      // ระบบครอบตัดรูปถ่าย (Cropper) อัปเดตสัดส่วนเป็น 1:1 จัตุรัส
       // ==========================================
       function openCropper(e) {
         const files = e.target.files;
@@ -567,14 +1380,12 @@
           reader.onload = function (event) {
             const imageToCrop = document.getElementById("imageToCrop");
             imageToCrop.src = event.target.result;
-
             document.getElementById("cropperModal").style.display = "flex";
 
             if (cropperInstance) cropperInstance.destroy();
 
-            // สั่งเปิดตัวเลือกกรอบด้วยสัดส่วนคงที่ 3:4 (ตามสัดส่วนของแผงวาด 300x400)
             cropperInstance = new Cropper(imageToCrop, {
-              aspectRatio: 3 / 4,
+              aspectRatio: 1,
               viewMode: 1,
               background: false,
               movable: true,
@@ -589,18 +1400,14 @@
 
       function saveCroppedImage() {
         if (!cropperInstance) return;
-
-        // สั่งดึงภาพจากกรอบที่ผู้ใช้เลือก ย่อ/ขยาย ขนาดเป็น 300x400 อัตโนมัติ
         const croppedCanvas = cropperInstance.getCroppedCanvas({
-          width: 300,
+          width: 400,
           height: 400,
         });
 
-        // นำภาพที่ได้ไปแปะลงหน้ากระดาษวาด
-        ctx.clearRect(0, 0, 300, 400);
+        ctx.clearRect(0, 0, 400, 400);
         ctx.drawImage(croppedCanvas, 0, 0);
 
-        // อัปเดตโครงสร้างโมเดล 3D ทันที
         updateTextures();
         closeCropper();
       }
@@ -611,22 +1418,20 @@
           cropperInstance.destroy();
           cropperInstance = null;
         }
-        document.getElementById("imgUpload").value = ""; // รีเซ็ต input file
+        document.getElementById("imgUpload").value = "";
       }
 
       // ==========================================
-      // ฟีเจอร์ใหม่: อนิเมชันพับกล่องอัตโนมัติ (Smooth Auto-Fold Toggle)
+      // อนิเมชันพับ/กางกล่องอัตโนมัติ (Smooth Auto-Fold Toggle)
       // ==========================================
       function toggleAutoFold() {
-        if (isAnimating) return; // ล็อคปุ่มไว้หากกำลังรันอนิเมชันอยู่
+        if (isAnimating) return;
 
         const slider = document.getElementById("foldSlider");
         const btn = document.getElementById("autoFoldBtn");
         const startAngle = parseFloat(slider.value);
-
-        // เงื่อนไข: ถ้ากางอยู่ (หรือพับไม่สุด) ให้ "พับเข้า (90°)" แต่ถ้าพับสุดแล้วให้ "กางออก (0°)"
         const targetAngle = startAngle >= 45 ? 0 : 90;
-        const duration = 1500; // ความเร็ว 1.5 วินาที
+        const duration = 1500;
         let startTime = null;
 
         isAnimating = true;
@@ -639,8 +1444,6 @@
           if (!startTime) startTime = timestamp;
           const elapsed = timestamp - startTime;
           const progress = Math.min(elapsed / duration, 1);
-
-          // ใช้สูตรคณิตศาสตร์ Ease In Out ช่วยให้การเคลื่อนไหวดูสมูทนุ่มนวลขึ้น
           const easeQuad =
             progress < 0.5
               ? 2 * progress * progress
@@ -665,7 +1468,7 @@
       }
 
       // ==========================================
-      // ระบบโจทย์จำลอง (Quiz Logic)
+      // โหมดตะลุยโจทย์จำลอง (Quiz UI & Corrected Logic)
       // ==========================================
       const shapes = [
         {
@@ -744,36 +1547,37 @@
       }
 
       let currentQuizAnswerId = null;
+      let shuffledShapes = [];
 
       function generateQuiz() {
-        let shuffledShapes = [...shapes].sort(() => 0.5 - Math.random());
+        shuffledShapes = [...shapes].sort(() => 0.5 - Math.random());
         let config = netConfigs[currentNet];
 
         drawGridGuide(qCtx);
-        config.faces.forEach((face, index) => {
-          shuffledShapes[index].draw(
+        config.faces.forEach((face) => {
+          shuffledShapes[face.id].draw(
             qCtx,
             face.x * faceSize,
             face.y * faceSize,
           );
         });
 
+        ctx.clearRect(0, 0, 400, 400);
         ctx.drawImage(quizCanvas, 0, 0);
         updateTextures();
         document.getElementById("foldSlider").value = 0;
         updateFold(0);
 
         let randomPairIndex = Math.floor(
-          Math.random() * config.oppositePairs.length,
+          Math.random() * universalOppositePairs.length,
         );
-        let pair = config.oppositePairs[randomPairIndex];
+        let pair = universalOppositePairs[randomPairIndex];
         let questionFaceId = Math.random() > 0.5 ? pair[0] : pair[1];
         let answerFaceId = questionFaceId === pair[0] ? pair[1] : pair[0];
 
         currentQuizAnswerId = answerFaceId;
-        let questionShape = shuffledShapes[questionFaceId];
-
-        document.getElementById("q-symbol").innerText = questionShape.name;
+        document.getElementById("q-symbol").innerText =
+          shuffledShapes[questionFaceId].name;
 
         let choicesContainer = document.getElementById("choices-container");
         choicesContainer.innerHTML = "";
@@ -807,24 +1611,23 @@
 
         if (selectedFaceId === currentQuizAnswerId) {
           btn.classList.add("correct");
-          feedback.innerText = "🎉 ถูกต้อง! สังเกตอนิเมชันเฉลยการพับได้เลย";
+          feedback.innerText =
+            "🎉 ถูกต้อง! ระบบกำลังเปิดอนิเมชันแสดงด้านที่ประกบตรงข้ามกัน";
           feedback.style.backgroundColor = "rgba(16, 185, 129, 0.2)";
           feedback.style.color = "var(--success)";
         } else {
           btn.classList.add("wrong");
           document.querySelectorAll(".choice-btn").forEach((b) => {
-            if (b.innerText === shapes[currentQuizAnswerId].name)
+            if (b.innerText === shuffledShapes[currentQuizAnswerId].name)
               b.classList.add("correct");
           });
           feedback.innerText =
-            "❌ ผิดครับ! ลองดูการพับประกอบเพื่อทำความเข้าใจนะ";
+            "❌ ยังไม่ถูกครับ! ลองดูการพับประกอบ 3D เพื่อทำความเข้าใจนะ";
           feedback.style.backgroundColor = "rgba(239, 68, 68, 0.2)";
           feedback.style.color = "var(--danger)";
         }
 
         document.getElementById("next-q-btn").style.display = "flex";
-
-        // เล่นอนิเมชันพับเฉลยทันทีหลังจากเลือกตอบ
         if (
           !isAnimating &&
           parseFloat(document.getElementById("foldSlider").value) === 0
@@ -834,7 +1637,7 @@
       }
 
       // ==========================================
-      // ระบบ 3D Three.js Engine
+      // ระบบเครื่องยนต์จำลอง 3D (Three.js WebGL Engine)
       // ==========================================
       const container = document.getElementById("view3d");
       const scene = new THREE.Scene();
@@ -857,8 +1660,8 @@
       const controls = new THREE.OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true;
 
-      scene.add(new THREE.AmbientLight(0xffffff, 0.7));
-      const dirLight = new THREE.DirectionalLight(0xffffff, 0.5);
+      scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.4);
       dirLight.position.set(5, 10, 5);
       scene.add(dirLight);
 
@@ -867,7 +1670,7 @@
       let hinges = {};
 
       function updateTextures() {
-        materials = [];
+        materials = new Array(6);
         const config = netConfigs[currentNet];
 
         config.faces.forEach((face) => {
@@ -889,20 +1692,16 @@
 
           const tex = new THREE.CanvasTexture(tempCanvas);
           tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-          materials.push(
-            new THREE.MeshStandardMaterial({
-              map: tex,
-              side: THREE.DoubleSide,
-              roughness: 0.3,
-            }),
-          );
+          materials[face.id] = new THREE.MeshStandardMaterial({
+            map: tex,
+            side: THREE.DoubleSide,
+            roughness: 0.3,
+          });
         });
         build3DBox();
       }
 
-      // ==========================================
-      // ฟังก์ชันสร้างกล่อง 3D (แก้ไขการจัดวาง Topology ใหม่ให้ต่อสนิท)
-      // ==========================================
+      // ฟังก์ชันพ่นโครงสร้างและบานพับแบบ Recursion รองรับโครงสร้าง Topology ซับซ้อนได้ทุกมิติ
       function build3DBox() {
         if (rootGroup) scene.remove(rootGroup);
         rootGroup = new THREE.Group();
@@ -910,86 +1709,48 @@
         hinges = {};
 
         const geo = new THREE.PlaneGeometry(1, 1);
-        const m = materials;
+        const config = netConfigs[currentNet];
 
-        // หน้าฐาน (Front) วางไว้ที่จุดศูนย์กลาง (0,0,0) หันหน้าเข้าหากล้อง
-        const frontMesh = new THREE.Mesh(geo, m[0]);
-        rootGroup.add(frontMesh);
+        // หาแผ่นแม่ที่เป็นจุดศูนย์กลาง (Root Node ที่ไม่มี parentId)
+        const rootFace = config.faces.find(
+          (f) => f.parentId === undefined || f.parentId === null,
+        );
+        const rootMesh = new THREE.Mesh(geo, materials[rootFace.id]);
+        rootGroup.add(rootMesh);
 
-        // ฟังก์ชันช่วยสร้างบานพับให้เชื่อมต่อกันได้สนิท
-        function addFace(
-          parentMesh,
-          mat,
-          hingeX,
-          hingeY,
-          meshOffsetX,
-          meshOffsetY,
-          foldAxis,
-          foldMultiplier,
-        ) {
-          const hinge = new THREE.Group();
-          hinge.position.set(hingeX, hingeY, 0); // จุดที่ติดกับแผ่นแม่
-          parentMesh.add(hinge);
+        // ฟังก์ชันลูปสร้างข้อต่อย่อยแตกแขนงออกไปเรื่อยๆ
+        function createChildren(parentId, parentMesh) {
+          config.faces.forEach((f) => {
+            if (f.parentId === parentId) {
+              const hinge = new THREE.Group();
+              hinge.position.set(f.hingeX, f.hingeY, 0);
+              parentMesh.add(hinge);
 
-          const mesh = new THREE.Mesh(geo, mat);
-          mesh.position.set(meshOffsetX, meshOffsetY, 0); // ขยับแผ่นให้ออกไปจากจุดพับ
-          hinge.add(mesh);
+              const mesh = new THREE.Mesh(geo, materials[f.id]);
+              mesh.position.set(f.meshOffsetX, f.meshOffsetY, 0);
+              hinge.add(mesh);
 
-          return {
-            group: hinge,
-            mesh: mesh,
-            axis: foldAxis,
-            mult: foldMultiplier,
-          };
+              hinges[f.name.toLowerCase()] = {
+                group: hinge,
+                mesh: mesh,
+                axis: f.axis,
+                mult: f.mult,
+              };
+
+              createChildren(f.id, mesh);
+            }
+          });
         }
 
-        // ตั้งค่าการพับให้ลายอยู่ "ด้านนอก" กล่อง (พับไปทางแกน -Z)
-        if (currentNet === "cross") {
-          hinges.right = addFace(frontMesh, m[1], 0.5, 0, 0.5, 0, "y", 1);
-          hinges.left = addFace(frontMesh, m[2], -0.5, 0, -0.5, 0, "y", -1);
-          hinges.top = addFace(frontMesh, m[3], 0, 0.5, 0, 0.5, "x", -1);
-          hinges.bottom = addFace(frontMesh, m[4], 0, -0.5, 0, -0.5, "x", 1);
+        createChildren(rootFace.id, rootMesh);
 
-          // Back ต่อจาก Bottom
-          hinges.back = addFace(
-            hinges.bottom.mesh,
-            m[5],
-            0,
-            -0.5,
-            0,
-            -0.5,
-            "x",
-            1,
-          );
-        } else if (currentNet === "tshape") {
-          hinges.right = addFace(frontMesh, m[1], 0.5, 0, 0.5, 0, "y", 1);
-          hinges.left = addFace(frontMesh, m[2], -0.5, 0, -0.5, 0, "y", -1);
-          hinges.top = addFace(frontMesh, m[4], 0, 0.5, 0, 0.5, "x", -1);
-          hinges.bottom = addFace(frontMesh, m[5], 0, -0.5, 0, -0.5, "x", 1);
-
-          // Back ต่อจาก Right
-          hinges.back = addFace(
-            hinges.right.mesh,
-            m[3],
-            0.5,
-            0,
-            0.5,
-            0,
-            "y",
-            1,
-          );
-        }
-
-        // ปรับมุมกล้องเริ่มต้นให้มองเห็นภาพรวมของกล่องได้ชัดเจนขึ้น
+        // มุมมองเริ่มต้นที่เห็นมิติขอบชัดเจนที่สุด
         rootGroup.rotation.x = Math.PI / 8;
         rootGroup.rotation.y = -Math.PI / 6;
 
         updateFold(document.getElementById("foldSlider").value);
       }
 
-      // ==========================================
-      // ฟังก์ชันควบคุมองศาการพับ (ปรับปรุงแกนคณิตศาสตร์)
-      // ==========================================
       function updateFold(degree) {
         const angle = (degree * Math.PI) / 180;
         for (let key in hinges) {
@@ -998,13 +1759,11 @@
           if (h.axis === "x") h.group.rotation.x = angle * h.mult;
         }
       }
+
       document.getElementById("foldSlider").addEventListener("input", (e) => {
         if (!isAnimating) updateFold(e.target.value);
       });
 
-      // ==========================================
-      // UI Control Logic
-      // ==========================================
       function switchMode(mode) {
         currentMode = mode;
         document
